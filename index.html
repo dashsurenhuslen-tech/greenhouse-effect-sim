@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Хүлэмжийн эффект ба Агаар мандлын спектрийн цонх — Физик XI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QR код үүсгэгч сан (cdnjs болон jsdelivr нөөцтэй) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #ebe6d8;
+      color: #1e293b;
+    }
+    .panel-card {
+      background-color: #f7f4eb;
+      border: 1px solid #d6cfc0;
+      box-shadow: 0 2px 6px rgba(30, 41, 59, 0.06);
+    }
+    .kpi-card {
+      background-color: #fdfbf5;
+      border: 1px solid #d6cfc0;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #d6cfc0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+    #qrCodeBox img, #qrCodeBox canvas,
+    #qrModalBox img, #qrModalBox canvas {
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5">
+  <div class="max-w-7xl mx-auto space-y-4">
+    <!-- Дээд гарчиг ба Сурагчдад зориулсан QR код хэсэг -->
+    <header class="panel-card rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 mb-1.5">
+            Физик XI • Молекул физик — Тогтвортой хөгжил
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
+            Хүлэмжийн эффект ба Агаар мандлын спектрийн цонх
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-700 mt-1">
+            Нарны богино долгионы цацраг (<span class="font-semibold">≈ 0.5 мкм</span>) агаар мандлыг нэвтэрч газрыг халаах ба Дэлхийн урт долгионы дулааны цацрагийг (<span class="font-semibold">≈ 10.1 мкм</span>) хүлэмжийн хий шингээн буцаан цацруулснаар Дэлхийн дундаж температур хэрхэн өөрчлөгдөхийг судална уу.
+          </p>
+        </div>
+        <div class="shrink-0 bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5 text-xs text-blue-900">
+          <div class="font-bold">Сурах бичгийн өгөгдөл (Хүлэмжийн хий):</div>
+          <div class="mt-0.5 font-medium">
+            H₂O: <span class="font-bold">60%</span> • CO₂: <span class="font-bold">22%</span> • O₃: <span class="font-bold">7%</span> • Бусад: <span class="font-bold">11%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Нэгдсэн, алдаагүй ажиллах Сурагчид шууд орох QR код самбар -->
+      <div class="mt-4 pt-3.5 border-t border-stone-300">
+        <div class="rounded-2xl bg-white border-2 border-blue-200 p-3.5 sm:p-4 flex flex-col lg:flex-row items-center justify-between gap-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left w-full">
+            <!-- QR код харагдах хайрцаг -->
+            <div class="relative shrink-0">
+              <div id="qrCodeBox" class="p-2.5 bg-white rounded-2xl border-2 border-blue-600 flex items-center justify-center w-[156px] h-[156px] shadow"></div>
+            </div>
+
+            <div class="space-y-2 flex-1 w-full">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="text-sm sm:text-base font-extrabold text-slate-900">
+                  Сурагчид утсаар уншуулах QR код
+                </span>
+                <span id="qrModeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  Шууд нээх холбоос бэлэн
+                </span>
+              </div>
+
+              <!-- Локаль файл эсэх талаарх анхааруулга (Зөвхөн компьютер дээрх файлаас нээсэн үед гарна) -->
+              <div id="localUrlWarning" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950 text-left">
+                <span class="font-extrabold">Анхаар:</span> Та энэ симуляцийг одоогоор компьютер дээрх локаль файлаас (<code class="bg-amber-100 px-1 rounded">file://</code>) нээсэн байна. Сурагчид утсаараа уншуулаад шууд орохын тулд вэб холбоосыг (<code class="bg-amber-100 px-1 rounded">https://...</code>) доорх талбарт хуулж <span class="font-bold">«QR шинэчлэх»</span> дарна уу.
+              </div>
+
+              <p class="text-xs text-slate-600">
+                Сурагчид утасны камер эсвэл QR уншигчаар уншуулахад энэ симуляци шууд нээгдэнэ. Одоогийн тохируулсан төлөвөөр нь хуваалцах бол <span class="font-bold text-slate-800">«Одоогийн төлөв оруулах»</span> сонголтыг чагтална уу.
+              </p>
+
+              <!-- Холбоос оруулах ба Удирдлагын товчнууд -->
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
+                <input
+                  id="qrUrlInput"
+                  type="url"
+                  placeholder="https://... симуляцийн вэб холбоос"
+                  class="text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 w-full sm:w-72 md:w-80 focus:outline-none focus:border-blue-600 focus:bg-white"
+                />
+                <button
+                  id="updateQrBtn"
+                  type="button"
+                  class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-95 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+                >
+                  QR шинэчлэх
+                </button>
+                <button
+                  id="enlargeQrBtn"
+                  type="button"
+                  class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+                >
+                  Дэлгэцээр томруулах
+                </button>
+                <button
+                  id="downloadQrBtn"
+                  type="button"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+                >
+                  QR татах (PNG)
+                </button>
+                <button
+                  id="copyQrLinkBtn"
+                  type="button"
+                  class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 active:scale-95 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+                >
+                  Холбоос хуулах
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-0.5">
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                  <input id="includeStateCheckbox" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                  <span>Сонгосон хийн утгыг холбоост хавсаргах</span>
+                </label>
+                <span id="qrStatusMsg" class="text-xs font-bold text-emerald-700"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Үндсэн ажлын талбар + Баруун талын термометр -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- Зүүн ба Төв хэсэг (11 багана) -->
+      <div class="lg:col-span-11 space-y-4">
+        <!-- 3 KPI Хэмжилтийн карт -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- Карт 1: Гадаргуугийн цацраг -->
+          <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600 uppercase">Гадаргуугийн нийт цацраг (I<sub>газ</sub>)</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Энергийн урсгал</span>
+            </div>
+            <div class="my-1.5 flex items-baseline gap-2">
+              <span id="kpi-flux" class="text-3xl sm:text-4xl font-extrabold text-slate-900">390</span>
+              <span class="text-base font-bold text-slate-700">Вт/м²</span>
+            </div>
+            <div id="kpi-flux-detail" class="text-xs font-medium text-slate-600">
+              233 Вт/м² (нар) + 157 Вт/м² (буцах цацраг)
+            </div>
+          </div>
+
+          <!-- Карт 2: Дэлхийн дундаж температур -->
+          <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between border-2 border-blue-300 bg-blue-50/40">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-900 uppercase">Дэлхийн дундаж температур (T)</span>
+              <span id="kpi-delta-badge" class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">
+                Хүлэмжийн нөлөө: +33°C
+              </span>
+            </div>
+            <div class="my-1.5 flex items-baseline gap-2.5">
+              <span id="kpi-temp-k" class="text-3xl sm:text-4xl font-extrabold text-blue-950">288 K</span>
+              <span id="kpi-temp-c" class="text-2xl font-bold text-rose-700">(+15°C)</span>
+            </div>
+            <div id="kpi-temp-note" class="text-xs font-medium text-slate-700">
+              Төлөв: <span class="font-bold text-slate-900">Хүлэмжийн эффектийн дулаан тэнцвэр</span>
+            </div>
+          </div>
+
+          <!-- Карт 3: Агаар мандлын цонх -->
+          <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600 uppercase">Агаар мандлын цонх (8–13 мкм)</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">10 мкм орчим</span>
+            </div>
+            <div class="my-1.5 flex items-baseline gap-2">
+              <span id="kpi-window" class="text-3xl sm:text-4xl font-extrabold text-emerald-700">55%</span>
+              <span class="text-base font-bold text-slate-700">нээлттэй</span>
+            </div>
+            <div id="kpi-window-note" class="text-xs font-medium text-slate-600">
+              15 мкм орчмын CO₂-ийн шингээлт: <span class="font-bold text-slate-800">Дунд зэрэг</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Дунд хэсэг: 2 Интерактив график ба Анимаци + Сурах бичгийн физик үндэслэл -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <!-- Зүүн Canvas: Цацрагийн солилцооны загвар -->
+          <div class="xl:col-span-6 panel-card rounded-2xl p-4 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Цацрагийн солилцооны загвар</h2>
+              <div class="flex items-center gap-3 text-xs font-medium">
+                <span class="flex items-center gap-1">
+                  <span class="inline-block w-3 h-3 rounded-full bg-amber-400 border border-amber-600"></span>
+                  Богино долгион (≈ 0.5 мкм)
+                </span>
+                <span class="flex items-center gap-1">
+                  <span class="inline-block w-3 h-3 rounded-full bg-fuchsia-600"></span>
+                  Урт долгион (≈ 10.1 мкм)
+                </span>
+              </div>
+            </div>
+            <div class="relative w-full h-64 sm:h-72 rounded-xl overflow-hidden border border-slate-300 bg-slate-900">
+              <canvas id="radiationCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <p id="radiation-caption" class="text-xs text-slate-700 mt-2 leading-relaxed">
+              Нарны богино долгионы цацраг агаар мандлыг чөлөөтэй нэвтэрч газрыг халаана. Улаан өнгийн дулааны цацрагийг хүлэмжийн хийн молекулууд (CO₂, H₂O, CH₄) шингээж буцаан цацруулна.
+            </p>
+          </div>
+
+          <!-- Баруун хэсэг: Спектрийн цонх + Гол санаа -->
+          <div class="xl:col-span-6 flex flex-col gap-3">
+            <!-- Спектрийн цонх график -->
+            <div class="panel-card rounded-2xl p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-1.5">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Агаар мандлын спектрийн цонх (5–25 мкм)</h2>
+                <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">
+                  Нэвтрүүлэх чадвар (%)
+                </span>
+              </div>
+              <div class="relative w-full h-48 rounded-xl overflow-hidden border border-slate-300 bg-white">
+                <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+              </div>
+              <p class="text-xs text-slate-700 mt-1.5">
+                <span class="font-bold text-indigo-800">15 мкм</span> орчимд CO₂ хүчтэй шингээлт үүсгэдэг. CO₂ ихсэхэд <span class="font-bold text-emerald-700">8–13 мкм</span>-ийн агаар мандлын цонх нарийсч дулаан сансар луу гарах нь багасна.
+              </p>
+            </div>
+
+            <!-- Сурах бичгийн хүлэмжийн хийн гол санаа -->
+            <div class="panel-card rounded-2xl p-3.5 bg-amber-50/70 border-amber-300">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-xs sm:text-sm font-extrabold text-amber-950 uppercase tracking-wide">
+                  Физик XI — Хүлэмжийн эффектийн гол санаа
+                </h3>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-200/80 text-amber-950">
+                  Нар ↔ Дэлхий
+                </span>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                Нарны богино долгионы цацраг агаар мандлыг нэвтэрч газрын гадаргыг халаана. Халсан гадаргуу урт долгионы дулааны цацраг цацруулах ба агаар дахь <span class="font-semibold">H₂O, CO₂, CH₄, O₃</span> зэрэг хүлэмжийн хий түүнийг шингээж буцаан цацруулснаар Дэлхийн дундаж температурыг тогтвортой барина.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Доод удирдлагын хэсэг: Хэмжилтийн 4 горим + Нарийн тохируулга -->
+        <div class="panel-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+                Хэмжилтийн 4 горим (Ажлын хуудсанд хэмжилт хийж бөглөх хэсэг)
+              </h2>
+              <p class="text-xs text-slate-600">
+                Доорх 4 горимын товч дээр дарж, эсвэл горим бүрийн <span class="font-bold text-slate-800">CO₂, CH₄, H₂O</span>-ийн утгыг өөрчлөн үр дүнг ажлын хуудасны хүснэгтэд бөглөнө үү.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="resetPresetsBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer"
+              >
+                Анхны утга сэргээх
+              </button>
+              <button
+                id="recordBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+              >
+                + Сонгосон горимын үр дүнг хүснэгтэд буулгах
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Горимын товчлуур -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="presetButtons">
+            <div
+              data-preset="0"
+              class="preset-btn text-left p-3 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-500 transition cursor-pointer"
+            >
+              <div class="text-xs font-extrabold text-slate-900">1. Хүлэмжийн хийгүй Дэлхий</div>
+              <div class="text-[11px] text-slate-600 mt-0.5" id="preset-sub-0">CO₂: 0 ppm • CH₄: 0 ppb • H₂O: Байхгүй</div>
+              <div class="mt-1.5 inline-block text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800" id="preset-badge-0">
+                255 K (-18°C) • 233 Вт/м²
+              </div>
+            </div>
+
+            <div
+              data-preset="1"
+              class="preset-btn text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50 transition cursor-pointer"
+            >
+              <div class="text-xs font-extrabold text-blue-950">2. Өнөөгийн Дэлхий</div>
+              <div class="text-[11px] text-blue-800 mt-0.5" id="preset-sub-1">CO₂: 420 ppm • CH₄: 1900 ppb • H₂O: Хэвийн</div>
+              <div class="mt-1.5 inline-block text-xs font-bold px-2 py-0.5 rounded bg-blue-600 text-white" id="preset-badge-1">
+                288 K (+15°C) • 390 Вт/м²
+              </div>
+            </div>
+
+            <div
+              data-preset="2"
+              class="preset-btn text-left p-3 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-500 transition cursor-pointer"
+            >
+              <div class="text-xs font-extrabold text-slate-900">3. CO₂ хоёр дахин ихсэх үе</div>
+              <div class="text-[11px] text-slate-600 mt-0.5" id="preset-sub-2">CO₂: 840 ppm • CH₄: 1900 ppb • H₂O: Хэвийн</div>
+              <div class="mt-1.5 inline-block text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900" id="preset-badge-2">
+                291 K (+18°C) • 407 Вт/м²
+              </div>
+            </div>
+
+            <div
+              data-preset="3"
+              class="preset-btn text-left p-3 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-500 transition cursor-pointer"
+            >
+              <div class="text-xs font-extrabold text-slate-900">4. Метан ба CO₂ зэрэг өсөх үе</div>
+              <div class="text-[11px] text-slate-600 mt-0.5" id="preset-sub-3">CO₂: 1200 ppm • CH₄: 3500 ppb • H₂O: Өндөр</div>
+              <div class="mt-1.5 inline-block text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-900" id="preset-badge-3">
+                293.5 K (+20.5°C) • 421 Вт/м²
+              </div>
+            </div>
+          </div>
+
+          <!-- Сонгосон горимын 3 хийн утгыг шууд өөрчлөх удирдлага -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                <span>Нүүрсхүчлийн хий CO₂</span>
+                <span id="co2-val" class="text-blue-700">420 ppm</span>
+              </div>
+              <input id="co2-slider" type="range" min="0" max="1500" step="10" value="420" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                <span>0 ppm</span>
+                <span>420 ppm</span>
+                <span>1500 ppm</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                <span>Метан CH₄ болон бусад хий</span>
+                <span id="ch4-val" class="text-purple-700">1900 ppb</span>
+              </div>
+              <input id="ch4-slider" type="range" min="0" max="4000" step="50" value="1900" class="w-full" />
+              <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                <span>0 ppb</span>
+                <span>1900 ppb</span>
+                <span>4000 ppb</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                <span>Усны уур H₂O (Хүлэмжийн 60%)</span>
+                <span id="h2o-val" class="text-cyan-700">Хэвийн</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 mt-1">
+                <button type="button" data-h2o="0" class="h2o-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">
+                  Байхгүй
+                </button>
+                <button type="button" data-h2o="1" class="h2o-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-cyan-600 bg-cyan-600 text-white cursor-pointer">
+                  Хэвийн
+                </button>
+                <button type="button" data-h2o="2" class="h2o-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">
+                  Өндөр
+                </button>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-1">
+                Усны уур нь байгалийн хүлэмжийн эффектийн гол бүрэлдэхүүн.
+              </div>
+            </div>
+          </div>
+
+          <!-- Хэмжилтийн бүртгэлийн хүснэгт -->
+          <div class="pt-2">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">
+                Туршилтын хэмжилтийн хүснэгт
+              </h3>
+              <button
+                id="clearLogBtn"
+                type="button"
+                class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+              >
+                Хүснэгт цэвэрлэх
+              </button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-stone-300 bg-white">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-stone-100 border-b border-stone-300 text-slate-700 font-bold">
+                    <th class="py-2 px-3">Туршилтын горим</th>
+                    <th class="py-2 px-3">CO₂</th>
+                    <th class="py-2 px-3">CH₄</th>
+                    <th class="py-2 px-3">H₂O</th>
+                    <th class="py-2 px-3">I<sub>газ</sub> (Вт/м²)</th>
+                    <th class="py-2 px-3">Дундаж T</th>
+                    <th class="py-2 px-3">Агаар мандлын цонх</th>
+                  </tr>
+                </thead>
+                <tbody id="measurementLogBody" class="divide-y divide-stone-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Баруун талын Термометр багана (1 багана) -->
+      <aside class="lg:col-span-1 panel-card rounded-2xl p-3 flex flex-row lg:flex-col items-center justify-between gap-2">
+        <div class="text-center">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Термометр</div>
+          <div id="thermo-top-c" class="text-base sm:text-lg font-extrabold text-rose-700 mt-0.5">+15°C</div>
+          <div id="thermo-top-k" class="text-xs font-bold text-blue-900">288 K</div>
+        </div>
+        <div class="w-full h-14 lg:h-full lg:min-h-[340px] flex-1">
+          <canvas id="thermoCanvas" class="w-full h-full block"></canvas>
+        </div>
+        <div class="text-[10px] font-semibold text-slate-500 text-center hidden lg:block">
+          Дэлхийн гадарга
+        </div>
+      </aside>
+    </div>
+
+    <!-- QR кодыг ангийн самбарт бүр томруулж харуулах цонх -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-6 max-w-md w-full text-center space-y-4 shadow-2xl border-2 border-blue-600">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-extrabold text-slate-900">Утсаараа уншуулаад шууд орно уу</span>
+          <button id="closeQrModalBtn" type="button" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+            Хаах ✕
+          </button>
+        </div>
+        <div id="qrModalBox" class="mx-auto p-4 bg-white rounded-2xl border-2 border-slate-200 inline-flex items-center justify-center min-w-[270px] min-h-[270px]"></div>
+        <p id="qrModalText" class="text-xs text-slate-600 break-all font-medium bg-slate-50 p-2.5 rounded-xl border border-slate-200"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ТӨЛӨВ БА СУРАХ БИЧГИЙН ФИЗИК ЗАГВАР
+    // =========================================================================
+    const DEFAULT_PRESETS = [
+      {
+        id: 0,
+        name: "1. Хүлэмжийн хийгүй Дэлхий",
+        co2: 0,
+        ch4: 0,
+        h2o: 0,
+        tempK: 255.0,
+        tempC: -18.0,
+        fluxTotal: 233,
+        fluxBack: 0,
+        windowPct: 100
+      },
+      {
+        id: 1,
+        name: "2. Өнөөгийн Дэлхий",
+        co2: 420,
+        ch4: 1900,
+        h2o: 1,
+        tempK: 288.0,
+        tempC: 15.0,
+        fluxTotal: 390,
+        fluxBack: 157,
+        windowPct: 55
+      },
+      {
+        id: 2,
+        name: "3. CO₂ хоёр дахин ихсэх үе",
+        co2: 840,
+        ch4: 1900,
+        h2o: 1,
+        tempK: 291.0,
+        tempC: 18.0,
+        fluxTotal: 407,
+        fluxBack: 174,
+        windowPct: 38
+      },
+      {
+        id: 3,
+        name: "4. Метан ба CO₂ зэрэг өсөх үе",
+        co2: 1200,
+        ch4: 3500,
+        h2o: 2,
+        tempK: 293.5,
+        tempC: 20.5,
+        fluxTotal: 421,
+        fluxBack: 188,
+        windowPct: 25
+      }
+    ];
+
+    let PRESETS = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+
+    const state = {
+      activePreset: 1,
+      co2: 420,
+      ch4: 1900,
+      h2o: 1,
+      tempK: 288.0,
+      tempC: 15.0,
+      fluxTotal: 390,
+      fluxBack: 157,
+      windowPct: 55,
+      recordedSlots: [null, null, null, null]
+    };
+
+    const H2O_LABELS = ["Байхгүй", "Хэвийн", "Өндөр"];
+
+    // URL параметрээс сурагчийн утсаар орж ирсэн төлөвийг унших (?preset=1&co2=420&ch4=1900&h2o=1)
+    function applyUrlParamsIfPresent() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("preset")) {
+          const pIdx = Number(params.get("preset"));
+          if (!Number.isNaN(pIdx) && pIdx >= 0 && pIdx < 4) {
+            state.activePreset = pIdx;
+            const p = PRESETS[pIdx];
+            state.co2 = p.co2;
+            state.ch4 = p.ch4;
+            state.h2o = p.h2o;
+          }
+        }
+        if (params.has("co2")) {
+          const v = Number(params.get("co2"));
+          if (!Number.isNaN(v)) state.co2 = Math.max(0, Math.min(1500, v));
+        }
+        if (params.has("ch4")) {
+          const v = Number(params.get("ch4"));
+          if (!Number.isNaN(v)) state.ch4 = Math.max(0, Math.min(4000, v));
+        }
+        if (params.has("h2o")) {
+          const v = Number(params.get("h2o"));
+          if (!Number.isNaN(v) && [0, 1, 2].includes(v)) state.h2o = v;
+        }
+      } catch (err) {
+        console.warn("URL параметр уншихад алдаа гарлаа:", err);
+      }
+    }
+
+    // Физик үзүүлэлтүүдийг тооцоолох функц
+    function calculateValues(co2, ch4, h2o) {
+      const defMatch = DEFAULT_PRESETS.find(
+        (p) => p.co2 === co2 && p.ch4 === ch4 && p.h2o === h2o
+      );
+      if (defMatch) {
+        return {
+          tempK: defMatch.tempK,
+          tempC: defMatch.tempC,
+          fluxTotal: defMatch.fluxTotal,
+          fluxBack: defMatch.fluxBack,
+          windowPct: defMatch.windowPct
+        };
+      }
+
+      const solarIn = 233;
+      const h2oEffect = h2o === 0 ? 0 : h2o === 1 ? 21.5 : 24.5;
+      const co2Effect = co2 > 0 ? 4.35 * Math.log2(1 + co2 / 65) : 0;
+      const ch4Effect = ch4 > 0 ? 1.85 * Math.sqrt(ch4 / 1900) : 0;
+
+      const deltaT = h2oEffect + co2Effect + ch4Effect;
+      const tempK = +(255.0 + deltaT).toFixed(1);
+      const tempC = +(tempK - 273.0).toFixed(1);
+
+      const fluxBack = Math.round(deltaT * 4.76);
+      const fluxTotal = solarIn + fluxBack;
+
+      const windowLoss =
+        (h2o === 0 ? 0 : h2o === 1 ? 22 : 30) +
+        (co2 / 1500) * 32 +
+        (ch4 / 4000) * 16;
+      const windowPct = Math.max(12, Math.min(100, Math.round(100 - windowLoss)));
+
+      return { tempK, tempC, fluxTotal, fluxBack, windowPct };
+    }
+
+    function computePhysics() {
+      const res = calculateValues(state.co2, state.ch4, state.h2o);
+      state.tempK = res.tempK;
+      state.tempC = res.tempC;
+      state.fluxTotal = res.fluxTotal;
+      state.fluxBack = res.fluxBack;
+      state.windowPct = res.windowPct;
+
+      if (state.activePreset >= 0 && state.activePreset < 4) {
+        const currentPreset = PRESETS[state.activePreset];
+        currentPreset.co2 = state.co2;
+        currentPreset.ch4 = state.ch4;
+        currentPreset.h2o = state.h2o;
+        currentPreset.tempK = state.tempK;
+        currentPreset.tempC = state.tempC;
+        currentPreset.fluxTotal = state.fluxTotal;
+        currentPreset.fluxBack = state.fluxBack;
+        currentPreset.windowPct = state.windowPct;
+      }
+    }
+
+    function updatePresetCardsDisplay() {
+      PRESETS.forEach((p, idx) => {
+        const subEl = document.getElementById(`preset-sub-${idx}`);
+        const badgeEl = document.getElementById(`preset-badge-${idx}`);
+        if (subEl) {
+          subEl.textContent = `CO₂: ${p.co2} ppm • CH₄: ${p.ch4} ppb • H₂O: ${H2O_LABELS[p.h2o]}`;
+        }
+        if (badgeEl) {
+          const s = p.tempC > 0 ? "+" : "";
+          badgeEl.textContent = `${p.tempK} K (${s}${p.tempC}°C) • ${p.fluxTotal} Вт/м²`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. ИНТЕРФЕЙСИЙН ЭЛЕМЕНТҮҮДИЙГ ШИНЭЧЛЭХ
+    // =========================================================================
+    function updateUI() {
+      computePhysics();
+
+      // KPI Карт 1
+      document.getElementById("kpi-flux").textContent = state.fluxTotal;
+      document.getElementById("kpi-flux-detail").textContent =
+        `233 Вт/м² (нар) + ${state.fluxBack} Вт/м² (буцах цацраг)`;
+
+      // KPI Карт 2
+      const signC = state.tempC > 0 ? "+" : "";
+      document.getElementById("kpi-temp-k").textContent = `${state.tempK} K`;
+      document.getElementById("kpi-temp-c").textContent = `(${signC}${state.tempC}°C)`;
+
+      const greenhouseDelta = +(state.tempC - -18.0).toFixed(1);
+      document.getElementById("kpi-delta-badge").textContent =
+        `Хүлэмжийн нөлөө: +${greenhouseDelta}°C`;
+
+      const tempNoteEl = document.getElementById("kpi-temp-note");
+      if (tempNoteEl) {
+        let statusText = "Хүлэмжийн хийгүй хүйтэн төлөв";
+        if (greenhouseDelta > 0 && greenhouseDelta <= 35) statusText = "Хүлэмжийн эффектийн дулаан тэнцвэр";
+        else if (greenhouseDelta > 35) statusText = "Дулаарал эрчимжсэн төлөв";
+        tempNoteEl.innerHTML = `Төлөв: <span class="font-bold text-slate-900">${statusText}</span>`;
+      }
+
+      // KPI Карт 3
+      document.getElementById("kpi-window").textContent = `${state.windowPct}%`;
+      let absorbLevel = "Байхгүй";
+      if (state.co2 > 0 && state.co2 <= 450) absorbLevel = "Дунд зэрэг";
+      else if (state.co2 > 450 && state.co2 <= 900) absorbLevel = "Өндөр (2×)";
+      else if (state.co2 > 900) absorbLevel = "Маш өндөр";
+
+      document.getElementById("kpi-window-note").innerHTML =
+        `15 мкм орчмын CO₂-ийн шингээлт: <span class="font-bold text-slate-800">${absorbLevel}</span>`;
+
+      // Термометрийн дээд бичиг
+      document.getElementById("thermo-top-c").textContent = `${signC}${state.tempC}°C`;
+      document.getElementById("thermo-top-k").textContent = `${state.tempK} K`;
+
+      // Слайдер болон товчнуудын төлөв
+      document.getElementById("co2-slider").value = state.co2;
+      document.getElementById("co2-val").textContent = `${state.co2} ppm`;
+      document.getElementById("ch4-slider").value = state.ch4;
+      document.getElementById("ch4-val").textContent = `${state.ch4} ppb`;
+      document.getElementById("h2o-val").textContent = H2O_LABELS[state.h2o];
+
+      document.querySelectorAll(".h2o-btn").forEach((btn) => {
+        const val = Number(btn.dataset.h2o);
+        if (val === state.h2o) {
+          btn.className =
+            "h2o-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-cyan-600 bg-cyan-600 text-white cursor-pointer";
+        } else {
+          btn.className =
+            "h2o-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer";
+        }
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        const id = Number(btn.dataset.preset);
+        if (id === state.activePreset) {
+          btn.classList.remove("border-slate-300", "bg-white");
+          btn.classList.add("border-blue-600", "bg-blue-50");
+        } else {
+          btn.classList.remove("border-blue-600", "bg-blue-50");
+          btn.classList.add("border-slate-300", "bg-white");
+        }
+      });
+
+      updatePresetCardsDisplay();
+      drawSpectrum();
+      drawThermometer();
+
+      // Хэрэв одоогийн төлөв хавсаргах чагт идэвхтэй бол QR кодыг автоматаар шинэчилнэ
+      const includeStateCb = document.getElementById("includeStateCheckbox");
+      if (includeStateCb && includeStateCb.checked) {
+        renderQrCode(getQrTargetText());
+      }
+    }
+
+    // =========================================================================
+    // 3. ЗҮҮН CANVAS: ЦАЦРАГИЙН СОЛИЛЦООНЫ АНИМАЦИ
+    // =========================================================================
+    const radCanvas = document.getElementById("radiationCanvas");
+    const radCtx = radCanvas.getContext("2d");
+    let animPhase = 0;
+
+    function resizeCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      return { w: rect.width, h: rect.height, dpr };
+    }
+
+    function drawWavyArrow(ctx, x1, y1, x2, y2, color, wavelengthPx, ampPx, phase) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 10) return;
+
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+
+      const steps = Math.floor(len / 2);
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * (len - 10);
+        const wave = Math.sin((t / wavelengthPx) * Math.PI * 2 - phase) * ampPx;
+        const px = x1 + ux * t + nx * wave;
+        const py = y1 + uy * t + ny * wave;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const tipX = x2;
+      const tipY = y2;
+      const baseX = x2 - ux * 10;
+      const baseY = y2 - uy * 10;
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(baseX + nx * 5, baseY + ny * 5);
+      ctx.lineTo(baseX - nx * 5, baseY - ny * 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRadiationScene() {
+      const { w, h, dpr } = resizeCanvas(radCanvas);
+      radCtx.save();
+      radCtx.scale(dpr, dpr);
+
+      const skyGrad = radCtx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, "#0f172a");
+      skyGrad.addColorStop(0.28, "#1e3a8a");
+      skyGrad.addColorStop(0.82, "#7dd3fc");
+      radCtx.fillStyle = skyGrad;
+      radCtx.fillRect(0, 0, w, h);
+
+      const spaceH = 26;
+      const groundH = 38;
+      const atmTop = spaceH;
+      const atmBottom = h - groundH;
+
+      radCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      radCtx.fillRect(0, 0, w, spaceH);
+      radCtx.fillStyle = "#e2e8f0";
+      radCtx.font = "bold 10px Inter, sans-serif";
+      radCtx.fillText("САНСАР (233 Вт/м² ирж, 233 Вт/м² гарна)", 10, 16);
+
+      radCtx.fillStyle = "rgba(255,255,255,0.85)";
+      radCtx.font = "600 10px Inter, sans-serif";
+      radCtx.fillText("АГААР МАНДАЛ (Хүлэмжийн хийн давхарга)", 10, atmTop + 16);
+
+      const groundGrad = radCtx.createLinearGradient(0, atmBottom, 0, h);
+      groundGrad.addColorStop(0, state.tempC < 0 ? "#cbd5e1" : "#3f6212");
+      groundGrad.addColorStop(1, state.tempC < 0 ? "#64748b" : "#1a2e05");
+      radCtx.fillStyle = groundGrad;
+      radCtx.fillRect(0, atmBottom, w, groundH);
+
+      radCtx.fillStyle = "#ffffff";
+      radCtx.font = "bold 11px Inter, sans-serif";
+      const signC = state.tempC > 0 ? "+" : "";
+      radCtx.fillText(
+        `ГАЗРЫН ГАДАРГА: Iгаз = ${state.fluxTotal} Вт/м²  |  T = ${state.tempK} K (${signC}${state.tempC}°C)`,
+        10,
+        atmBottom + 23
+      );
+
+      // 1. Нарны богино долгионы цацраг
+      const solarCols = [w * 0.16, w * 0.36, w * 0.56];
+      solarCols.forEach((sx, idx) => {
+        drawWavyArrow(
+          radCtx,
+          sx,
+          spaceH + 2,
+          sx + 12,
+          atmBottom - 2,
+          "#facc15",
+          12,
+          3.2,
+          animPhase * 1.6 + idx
+        );
+      });
+
+      // 2. Хүлэмжийн хийн молекулууд
+      const molecules = [];
+      if (state.h2o >= 1) {
+        molecules.push({ label: "H₂O", x: 0.25, y: 0.45, color: "#0284c7" });
+        molecules.push({ label: "H₂O", x: 0.78, y: 0.36, color: "#0284c7" });
+      }
+      if (state.h2o >= 2) {
+        molecules.push({ label: "H₂O", x: 0.50, y: 0.33, color: "#0284c7" });
+      }
+      if (state.co2 > 0) {
+        molecules.push({ label: "CO₂", x: 0.42, y: 0.54, color: "#334155" });
+        molecules.push({ label: "O₃", x: 0.86, y: 0.52, color: "#4f46e5" });
+      }
+      if (state.co2 >= 400) {
+        molecules.push({ label: "CO₂", x: 0.64, y: 0.44, color: "#334155" });
+      }
+      if (state.co2 >= 800) {
+        molecules.push({ label: "CO₂", x: 0.31, y: 0.63, color: "#1e293b" });
+        molecules.push({ label: "CO₂", x: 0.74, y: 0.60, color: "#1e293b" });
+      }
+      if (state.ch4 >= 1000) {
+        molecules.push({ label: "CH₄", x: 0.55, y: 0.62, color: "#7e22ce" });
+      }
+      if (state.ch4 >= 3000) {
+        molecules.push({ label: "CH₄", x: 0.85, y: 0.66, color: "#7e22ce" });
+      }
+
+      // 3. Газраас дээш хөөрөх урт долгионы дулааны цацраг
+      drawWavyArrow(
+        radCtx,
+        w * 0.20,
+        atmBottom - 2,
+        w * 0.20,
+        spaceH + 2,
+        "#e11d48",
+        24,
+        4.5,
+        animPhase
+      );
+      if (state.windowPct >= 50) {
+        drawWavyArrow(
+          radCtx,
+          w * 0.68,
+          atmBottom - 2,
+          w * 0.68,
+          spaceH + 2,
+          "#e11d48",
+          24,
+          4.5,
+          animPhase + 1.2
+        );
+      }
+
+      molecules.forEach((m, idx) => {
+        const mx = m.x * w + Math.sin(animPhase * 0.6 + idx) * 4;
+        const my = atmTop + m.y * (atmBottom - atmTop) + Math.cos(animPhase * 0.5 + idx) * 3;
+
+        drawWavyArrow(
+          radCtx,
+          mx - 12,
+          atmBottom - 2,
+          mx - 4,
+          my + 12,
+          "#db2777",
+          22,
+          4,
+          animPhase + idx
+        );
+        drawWavyArrow(
+          radCtx,
+          mx + 6,
+          my + 12,
+          mx + 16,
+          atmBottom - 2,
+          "#f43f5e",
+          22,
+          4,
+          animPhase + idx + 2
+        );
+
+        radCtx.beginPath();
+        radCtx.arc(mx, my, 13, 0, Math.PI * 2);
+        radCtx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        radCtx.fill();
+        radCtx.lineWidth = 2;
+        radCtx.strokeStyle = m.color;
+        radCtx.stroke();
+
+        radCtx.fillStyle = m.color;
+        radCtx.font = "bold 9.5px Inter, sans-serif";
+        radCtx.textAlign = "center";
+        radCtx.textBaseline = "middle";
+        radCtx.fillText(m.label, mx, my);
+        radCtx.textAlign = "start";
+        radCtx.textBaseline = "alphabetic";
+      });
+
+      radCtx.restore();
+      animPhase += 0.06;
+      requestAnimationFrame(drawRadiationScene);
+    }
+
+    // =========================================================================
+    // 4. БАРУУН CANVAS: АГААР МАНДЛЫН СПЕКТРИЙН ЦОНХ (5–25 мкм)
+    // =========================================================================
+    const specCanvas = document.getElementById("spectrumCanvas");
+    const specCtx = specCanvas.getContext("2d");
+
+    function getTransmittanceAtLambda(lambda) {
+      if (state.co2 === 0 && state.ch4 === 0 && state.h2o === 0) {
+        return 100;
+      }
+
+      let trans = 98;
+      const h2oScale = state.h2o === 0 ? 0 : state.h2o === 1 ? 1.0 : 1.25;
+      const h2oLow = 85 * h2oScale * Math.exp(-Math.pow((lambda - 6.2) / 1.4, 2));
+      const h2oHigh = 82 * h2oScale * Math.exp(-Math.pow((lambda - 21.5) / 3.2, 2));
+
+      const o3Band = state.co2 > 0 ? 28 * Math.exp(-Math.pow((lambda - 9.6) / 0.45, 2)) : 0;
+
+      const ch4Factor = Math.min(1.5, state.ch4 / 1900);
+      const ch4Band = 48 * ch4Factor * Math.exp(-Math.pow((lambda - 7.8) / 0.85, 2));
+      const windowNudge =
+        ((state.co2 / 1200) * 18 + (state.ch4 / 3500) * 14) *
+        Math.exp(-Math.pow((lambda - 10.8) / 1.8, 2));
+
+      const co2Ratio = Math.min(2.2, state.co2 / 420);
+      const co2Width = 1.35 + co2Ratio * 0.55;
+      const co2Depth = Math.min(96, 72 * Math.pow(co2Ratio, 0.55));
+      const co2Band = co2Depth * Math.exp(-Math.pow((lambda - 15.0) / co2Width, 2));
+
+      trans = trans - h2oLow - h2oHigh - o3Band - ch4Band - windowNudge - co2Band;
+      return Math.max(2, Math.min(100, trans));
+    }
+
+    function drawSpectrum() {
+      const { w, h, dpr } = resizeCanvas(specCanvas);
+      specCtx.save();
+      specCtx.scale(dpr, dpr);
+
+      const padL = 36;
+      const padR = 14;
+      const padT = 18;
+      const padB = 24;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      specCtx.clearRect(0, 0, w, h);
+
+      const x8 = padL + ((8 - 5) / 20) * plotW;
+      const x13 = padL + ((13 - 5) / 20) * plotW;
+      specCtx.fillStyle = "rgba(16, 185, 129, 0.14)";
+      specCtx.fillRect(x8, padT, x13 - x8, plotH);
+
+      const x13_5 = padL + ((13.5 - 5) / 20) * plotW;
+      const x16_5 = padL + ((16.5 - 5) / 20) * plotW;
+      specCtx.fillStyle = "rgba(244, 63, 94, 0.10)";
+      specCtx.fillRect(x13_5, padT, x16_5 - x13_5, plotH);
+
+      specCtx.strokeStyle = "#e2e8f0";
+      specCtx.lineWidth = 1;
+      specCtx.fillStyle = "#475569";
+      specCtx.font = "10px Inter, sans-serif";
+      [0, 50, 100].forEach((pct) => {
+        const y = padT + plotH - (pct / 100) * plotH;
+        specCtx.beginPath();
+        specCtx.moveTo(padL, y);
+        specCtx.lineTo(w - padR, y);
+        specCtx.stroke();
+        specCtx.fillText(`${pct}%`, 4, y + 3);
+      });
+
+      [5, 10, 15, 20, 25].forEach((lam) => {
+        const x = padL + ((lam - 5) / 20) * plotW;
+        specCtx.beginPath();
+        specCtx.moveTo(x, padT);
+        specCtx.lineTo(x, padT + plotH);
+        specCtx.stroke();
+        specCtx.fillText(`${lam} мкм`, x - 14, h - 7);
+      });
+
+      specCtx.beginPath();
+      const samples = 160;
+      for (let i = 0; i <= samples; i++) {
+        const lam = 5 + (i / samples) * 20;
+        const tr = getTransmittanceAtLambda(lam);
+        const x = padL + (i / samples) * plotW;
+        const y = padT + plotH - (tr / 100) * plotH;
+        if (i === 0) specCtx.moveTo(x, y);
+        else specCtx.lineTo(x, y);
+      }
+      specCtx.strokeStyle = "#1d4ed8";
+      specCtx.lineWidth = 2.5;
+      specCtx.stroke();
+
+      specCtx.lineTo(padL + plotW, padT + plotH);
+      specCtx.lineTo(padL, padT + plotH);
+      specCtx.closePath();
+      specCtx.fillStyle = "rgba(59, 130, 246, 0.16)";
+      specCtx.fill();
+
+      specCtx.font = "bold 9.5px Inter, sans-serif";
+      specCtx.fillStyle = "#047857";
+      specCtx.fillText("10 мкм цонх", x8 + 6, padT + 12);
+
+      specCtx.fillStyle = "#be123c";
+      const x15 = padL + ((15 - 5) / 20) * plotW;
+      specCtx.fillText("15 мкм (CO₂)", x15 - 24, padT + 12);
+
+      specCtx.fillStyle = "#0369a1";
+      specCtx.fillText("H₂O", padL + 8, padT + 26);
+      specCtx.fillText("H₂O", padL + plotW - 28, padT + 26);
+
+      specCtx.restore();
+    }
+
+    // =========================================================================
+    // 5. БАРУУН ТАЛЫН ТЕРМОМЕТР
+    // =========================================================================
+    const thermoCanvas = document.getElementById("thermoCanvas");
+    const thermoCtx = thermoCanvas.getContext("2d");
+
+    function drawThermometer() {
+      const { w, h, dpr } = resizeCanvas(thermoCanvas);
+      thermoCtx.save();
+      thermoCtx.scale(dpr, dpr);
+      thermoCtx.clearRect(0, 0, w, h);
+
+      const minC = -30;
+      const maxC = 40;
+      const ratio = Math.max(0, Math.min(1, (state.tempC - minC) / (maxC - minC)));
+      const isHorizontal = w > h * 1.4;
+
+      if (isHorizontal) {
+        const barX = 12;
+        const barY = h / 2 - 7;
+        const barW = w - 24;
+        const barH = 14;
+
+        thermoCtx.fillStyle = "#e2e8f0";
+        thermoCtx.beginPath();
+        thermoCtx.roundRect(barX, barY, barW, barH, 7);
+        thermoCtx.fill();
+
+        const fillW = Math.max(10, barW * ratio);
+        thermoCtx.fillStyle = state.tempC < 0 ? "#0284c7" : "#e11d48";
+        thermoCtx.beginPath();
+        thermoCtx.roundRect(barX, barY, fillW, barH, 7);
+        thermoCtx.fill();
+      } else {
+        const cx = w / 2 - 10;
+        const topY = 14;
+        const botY = h - 28;
+        const tubeH = botY - topY;
+        const tubeW = 12;
+
+        thermoCtx.fillStyle = "#e2e8f0";
+        thermoCtx.strokeStyle = "#94a3b8";
+        thermoCtx.lineWidth = 1.5;
+        thermoCtx.beginPath();
+        thermoCtx.roundRect(cx - tubeW / 2, topY, tubeW, tubeH, 6);
+        thermoCtx.fill();
+        thermoCtx.stroke();
+
+        const fillH = tubeH * ratio;
+        const fillY = botY - fillH;
+        const mercuryColor = state.tempC < 0 ? "#0284c7" : "#e11d48";
+
+        thermoCtx.fillStyle = mercuryColor;
+        thermoCtx.fillRect(cx - tubeW / 2 + 2, fillY, tubeW - 4, fillH + 4);
+
+        thermoCtx.beginPath();
+        thermoCtx.arc(cx, botY + 8, 12, 0, Math.PI * 2);
+        thermoCtx.fillStyle = mercuryColor;
+        thermoCtx.fill();
+        thermoCtx.strokeStyle = "#64748b";
+        thermoCtx.stroke();
+
+        thermoCtx.fillStyle = "#334155";
+        thermoCtx.font = "bold 9.5px Inter, sans-serif";
+        for (let t = -30; t <= 40; t += 10) {
+          const r = (t - minC) / (maxC - minC);
+          const y = botY - tubeH * r;
+          thermoCtx.beginPath();
+          thermoCtx.moveTo(cx + tubeW / 2 + 2, y);
+          thermoCtx.lineTo(cx + tubeW / 2 + 7, y);
+          thermoCtx.strokeStyle = "#64748b";
+          thermoCtx.stroke();
+          thermoCtx.fillText(`${t > 0 ? "+" + t : t}°`, cx + tubeW / 2 + 9, y + 3);
+        }
+      }
+
+      thermoCtx.restore();
+    }
+
+    // =========================================================================
+    // 6. ХЭМЖИЛТИЙН БҮРТГЭЛИЙН ХҮСНЭГТ БА ЭВЕНТҮҮД
+    // =========================================================================
+    function renderLogTable() {
+      const tbody = document.getElementById("measurementLogBody");
+      tbody.innerHTML = PRESETS.map((preset, idx) => {
+        const row = state.recordedSlots[idx];
+        const isCurrent = state.activePreset === idx;
+        const rowHighlight = isCurrent ? "bg-blue-50/40" : "";
+        if (!row) {
+          return `
+            <tr class="${rowHighlight} text-slate-500">
+              <td class="py-2 px-3 font-bold text-slate-800">${preset.name}</td>
+              <td class="py-2 px-3 italic" colspan="6">
+                Энэ горимыг сонгоод «+ Сонгосон горимын үр дүнг хүснэгтэд буулгах» товчийг дарна уу.
+              </td>
+            </tr>`;
+        }
+        return `
+          <tr class="${rowHighlight} hover:bg-blue-50/70 font-medium text-slate-800">
+            <td class="py-2 px-3 font-bold text-slate-900">${row.name}</td>
+            <td class="py-2 px-3 font-semibold">${row.co2} ppm</td>
+            <td class="py-2 px-3 font-semibold">${row.ch4} ppb</td>
+            <td class="py-2 px-3">${row.h2oLabel}</td>
+            <td class="py-2 px-3 font-bold text-amber-800">${row.fluxTotal} Вт/м²</td>
+            <td class="py-2 px-3 font-bold text-blue-900">${row.tempK} K (${row.tempC > 0 ? "+" + row.tempC : row.tempC}°C)</td>
+            <td class="py-2 px-3 font-bold text-emerald-700">${row.windowPct}% нээлттэй</td>
+          </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.preset);
+        state.activePreset = idx;
+        const p = PRESETS[idx];
+        state.co2 = p.co2;
+        state.ch4 = p.ch4;
+        state.h2o = p.h2o;
+        updateUI();
+        renderLogTable();
+      });
+    });
+
+    document.getElementById("co2-slider").addEventListener("input", (e) => {
+      state.co2 = Number(e.target.value);
+      updateUI();
+    });
+
+    document.getElementById("ch4-slider").addEventListener("input", (e) => {
+      state.ch4 = Number(e.target.value);
+      updateUI();
+    });
+
+    document.querySelectorAll(".h2o-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.h2o = Number(btn.dataset.h2o);
+        updateUI();
+      });
+    });
+
+    document.getElementById("recordBtn").addEventListener("click", () => {
+      const slotIdx = state.activePreset >= 0 && state.activePreset < 4 ? state.activePreset : 1;
+      state.recordedSlots[slotIdx] = {
+        name: PRESETS[slotIdx].name,
+        co2: state.co2,
+        ch4: state.ch4,
+        h2oLabel: H2O_LABELS[state.h2o],
+        fluxTotal: state.fluxTotal,
+        tempK: state.tempK,
+        tempC: state.tempC,
+        windowPct: state.windowPct
+      };
+      renderLogTable();
+    });
+
+    document.getElementById("resetPresetsBtn").addEventListener("click", () => {
+      PRESETS = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+      const p = PRESETS[state.activePreset >= 0 ? state.activePreset : 1];
+      state.co2 = p.co2;
+      state.ch4 = p.ch4;
+      state.h2o = p.h2o;
+      updateUI();
+      renderLogTable();
+    });
+
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      state.recordedSlots = [null, null, null, null];
+      renderLogTable();
+    });
+
+    // =========================================================================
+    // 7. СУРАГЧИД ШУУД УНШУУЛААД ОРОХ QR КОД СИСТЕМ (ЗАСАГДСАН, НАЙДВАРТАЙ)
+    // =========================================================================
+    function getDefaultLiveUrl() {
+      const href = window.location.href || "";
+      if (!href || href === "about:blank" || href.startsWith("about:") || href.startsWith("blob:") || href.startsWith("data:")) {
+        return "";
+      }
+      // Хэрэв өмнөх query параметр байвал цэвэр үндсэн холбоосыг авна
+      return href.split("?")[0];
+    }
+
+    function isLocalOnlyUrl(urlStr) {
+      if (!urlStr) return true;
+      const lower = urlStr.toLowerCase().trim();
+      return (
+        lower.startsWith("file://") ||
+        lower.startsWith("about:") ||
+        lower.startsWith("blob:") ||
+        lower.startsWith("data:") ||
+        lower.includes("://localhost") ||
+        lower.includes("://127.0.0.1")
+      );
+    }
+
+    function getQrTargetText() {
+      const inputEl = document.getElementById("qrUrlInput");
+      const includeStateCb = document.getElementById("includeStateCheckbox");
+      let rawUrl = inputEl ? inputEl.value.trim() : "";
+
+      if (!rawUrl) {
+        rawUrl = getDefaultLiveUrl() || window.location.href || "https://example.com";
+      }
+
+      // Хэрэв хэрэглэгч http:// эсвэл https:// бичилгүй домэйн бичсэн бол https:// нэмж утсанд шууд нээгддэг болгоно
+      if (
+        rawUrl &&
+        !rawUrl.startsWith("http://") &&
+        !rawUrl.startsWith("https://") &&
+        !rawUrl.startsWith("file://") &&
+        rawUrl.includes(".")
+      ) {
+        rawUrl = "https://" + rawUrl;
+      }
+
+      if (includeStateCb && includeStateCb.checked && (rawUrl.startsWith("http://") || rawUrl.startsWith("https://"))) {
+        try {
+          const urlObj = new URL(rawUrl);
+          urlObj.searchParams.set("preset", String(state.activePreset));
+          urlObj.searchParams.set("co2", String(state.co2));
+          urlObj.searchParams.set("ch4", String(state.ch4));
+          urlObj.searchParams.set("h2o", String(state.h2o));
+          return urlObj.toString();
+        } catch (e) {
+          return rawUrl;
+        }
+      }
+
+      return rawUrl;
+    }
+
+    function updateLocalWarningBanner(urlToCheck) {
+      const warningBox = document.getElementById("localUrlWarning");
+      const badgeEl = document.getElementById("qrModeBadge");
+      if (!warningBox || !badgeEl) return;
+
+      if (isLocalOnlyUrl(urlToCheck)) {
+        warningBox.classList.remove("hidden");
+        badgeEl.textContent = "Локаль горим — Вэб холбоос оруулна уу";
+        badgeEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900";
+      } else {
+        warningBox.classList.add("hidden");
+        badgeEl.textContent = "Утсаар уншуулаад шууд орох боломжтой ✓";
+        badgeEl.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      }
+    }
+
+    function renderSingleQrTarget(containerEl, text, sizePx) {
+      if (!containerEl) return;
+      containerEl.innerHTML = "";
+
+      if (typeof QRCode !== "undefined") {
+        try {
+          new QRCode(containerEl, {
+            text: text,
+            width: sizePx,
+            height: sizePx,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (err) {
+          console.warn("QRCodeJS алдаа:", err);
+        }
+      }
+
+      // Нөөц QR API (хэрэв QRCodeJS CDN ачаалагдаагүй үед автоматаар ажиллана)
+      const img = document.createElement("img");
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${sizePx}x${sizePx}&data=${encodeURIComponent(text)}`;
+      img.alt = "Сурагчдад зориулсан QR код";
+      img.width = sizePx;
+      img.height = sizePx;
+      img.className = "rounded-lg";
+      containerEl.appendChild(img);
+    }
+
+    function renderQrCode(targetText) {
+      const textToEncode = (targetText || "").trim() || getQrTargetText();
+      const box = document.getElementById("qrCodeBox");
+      const modalBox = document.getElementById("qrModalBox");
+      const modalText = document.getElementById("qrModalText");
+
+      renderSingleQrTarget(box, textToEncode, 134);
+      renderSingleQrTarget(modalBox, textToEncode, 260);
+
+      if (modalText) {
+        modalText.textContent = textToEncode;
+      }
+      updateLocalWarningBanner(textToEncode);
+    }
+
+    function showQrStatus(msg, isError = false) {
+      const statusEl = document.getElementById("qrStatusMsg");
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.className = isError
+        ? "text-xs font-bold text-rose-700"
+        : "text-xs font-bold text-emerald-700";
+      clearTimeout(statusEl._timer);
+      statusEl._timer = setTimeout(() => {
+        statusEl.textContent = "";
+      }, 3000);
+    }
+
+    function initQrControls() {
+      const inputEl = document.getElementById("qrUrlInput");
+      const updateBtn = document.getElementById("updateQrBtn");
+      const enlargeBtn = document.getElementById("enlargeQrBtn");
+      const downloadBtn = document.getElementById("downloadQrBtn");
+      const copyBtn = document.getElementById("copyQrLinkBtn");
+      const includeStateCb = document.getElementById("includeStateCheckbox");
+      const qrModal = document.getElementById("qrModal");
+      const closeModalBtn = document.getElementById("closeQrModalBtn");
+
+      const detectedUrl = getDefaultLiveUrl();
+      if (inputEl && detectedUrl) {
+        inputEl.value = detectedUrl;
+      }
+
+      renderQrCode(getQrTargetText());
+
+      if (updateBtn && inputEl) {
+        updateBtn.addEventListener("click", () => {
+          const finalUrl = getQrTargetText();
+          if (inputEl.value.trim() && !inputEl.value.trim().startsWith("http") && finalUrl.startsWith("https://")) {
+            inputEl.value = finalUrl.split("?")[0];
+          }
+          renderQrCode(finalUrl);
+          showQrStatus("QR код шинэчлэгдлээ!");
+        });
+
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            updateBtn.click();
+          }
+        });
+      }
+
+      if (includeStateCb) {
+        includeStateCb.addEventListener("change", () => {
+          renderQrCode(getQrTargetText());
+          showQrStatus(
+            includeStateCb.checked
+              ? "Одоогийн хийн утгыг QR холбоост орууллаа"
+              : "Үндсэн холбоосоор QR шинэчиллээ"
+          );
+        });
+      }
+
+      if (enlargeBtn && qrModal) {
+        enlargeBtn.addEventListener("click", () => {
+          renderQrCode(getQrTargetText());
+          qrModal.classList.remove("hidden");
+          qrModal.classList.add("flex");
+        });
+      }
+
+      if (closeModalBtn && qrModal) {
+        closeModalBtn.addEventListener("click", () => {
+          qrModal.classList.add("hidden");
+          qrModal.classList.remove("flex");
+        });
+        qrModal.addEventListener("click", (e) => {
+          if (e.target === qrModal) {
+            qrModal.classList.add("hidden");
+            qrModal.classList.remove("flex");
+          }
+        });
+      }
+
+      if (downloadBtn) {
+        downloadBtn.addEventListener("click", () => {
+          const box = document.getElementById("qrCodeBox");
+          if (!box) return;
+          const canvas = box.querySelector("canvas");
+          const img = box.querySelector("img");
+
+          let dataUrl = "";
+          if (canvas) {
+            dataUrl = canvas.toDataURL("image/png");
+          } else if (img && img.src) {
+            dataUrl = img.src;
+          }
+
+          if (!dataUrl) {
+            showQrStatus("QR зураг бэлэн болоогүй байна", true);
+            return;
+          }
+
+          const link = document.createElement("a");
+          link.href = dataUrl;
+          link.download = "hulemjiin_effect_QR.png";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showQrStatus("QR код зураг хэлбэрээр татагдлаа!");
+        });
+      }
+
+      if (copyBtn && inputEl) {
+        copyBtn.addEventListener("click", () => {
+          const textToCopy = getQrTargetText();
+          if (!textToCopy) return;
+          const prevVal = inputEl.value;
+          inputEl.value = textToCopy;
+          inputEl.select();
+          inputEl.setSelectionRange(0, 99999);
+          try {
+            document.execCommand("copy");
+            showQrStatus("Сурагчдад илгээх холбоос хуулагдлаа!");
+          } catch (err) {
+            showQrStatus("Холбоос хуулах боломжгүй байна", true);
+          } finally {
+            inputEl.value = prevVal || textToCopy.split("?")[0];
+          }
+        });
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      drawSpectrum();
+      drawThermometer();
+    });
+
+    window.onload = function () {
+      applyUrlParamsIfPresent();
+      updateUI();
+      renderLogTable();
+      drawRadiationScene();
+      initQrControls();
+    };
+  </script>
+</body>
+</html>
